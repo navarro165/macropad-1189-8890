@@ -4,7 +4,7 @@ Program the cheap 6-key + 1-knob USB macropad (USB ID `1189:8890`, sold as "MINI
 
 ![The 6-key + knob macropad](docs/keypad.jpg)
 
-The seller's configuration tool only runs on Windows. This is a single-file Swift command-line tool that writes your key bindings straight into the keypad's own memory, the same way the seller's app does, so no driver or background app is needed afterwards.
+The seller's configuration tool only runs on Windows. This is a single-file Swift command-line tool that writes your key bindings straight into the keypad's own memory (the seller's manual describes its app saving bindings to the device too), so no driver or background app is needed afterwards.
 
 ## The keypad
 

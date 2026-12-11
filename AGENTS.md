@@ -10,7 +10,7 @@ Guidance for AI coding agents (and humans) using or changing this repo.
 
 1. **Never run `upload` or `led` without the user's go-ahead.** They write to the keypad. Use `self-test` and `dry-run` to check your work; both are offline.
 2. **Show the `dry-run` output to the user** before an `upload` that you wrote the config for.
-3. **Only interface 1, endpoint `0x02` may be written.** Interfaces 0, 2 and 3 are the live keyboard, media and mouse HID interfaces; never open them.
+3. **Only interface 1, endpoint `0x02` may be written.** Interfaces 0, 2 and 3 are the live HID interfaces (keyboard, keyboard + media keys, mouse); never open them.
 4. **No dependencies.** Only Foundation, IOKit and IOUSBHost; build with `./build.sh` (`swiftc`). Do not add Swift packages, Homebrew or a vendor tool.
 5. **No sudo and no TCC prompts are needed.** If an approach needs them, it is the wrong approach.
 6. **Do not try to record keystrokes to verify a binding.** On macOS that needs Input Monitoring, and it is invasive. Ask the user to press the key in a text field and tell you what appeared. For media keys you can check state yourself, e.g. `osascript -e "get volume settings"`. Note that volume 0 also reports `output muted:true`, so raise the volume before testing mute.
