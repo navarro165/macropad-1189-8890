@@ -8,7 +8,7 @@ Guidance for AI coding agents (and humans) using or changing this repo.
 
 ## Ground rules
 
-1. **Never run `upload` or `led` without the user's go-ahead.** They write to the keypad. Use `self-test` and `dry-run` to check your work; both are offline.
+1. **Never run `upload`, `led` or `reset` without the user's go-ahead.** The first two write to the keypad; `reset` disconnects it for about half a second. Use `self-test` and `dry-run` to check your work; both are offline.
 2. **Show the `dry-run` output to the user** before an `upload` that you wrote the config for.
 3. **Only interface 1, endpoint `0x02` may be written.** Interfaces 0, 2 and 3 are the live HID interfaces (keyboard, keyboard + media keys, mouse); never open them.
 4. **No dependencies.** Only Foundation, IOKit and IOUSBHost; build with `./build.sh` (`swiftc`). Do not add Swift packages, Homebrew or a vendor tool.

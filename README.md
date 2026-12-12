@@ -94,10 +94,15 @@ The keypad only sends input events (keys, media keys). To launch an app or run a
 | `dry-run <conf>` | no | Prints every 64-byte packet `upload` would send |
 | `upload <conf>` | **writes** | Sends the bindings |
 | `led <mode>` | **writes** | Sets the LED mode (experimental, see below) |
+| `reset` | resets the USB port; sends nothing on interface 1 | Makes macOS drop and re-enumerate the keypad, like unplugging it (power stays on); bindings are kept |
+
+### After the Mac sleeps
+
+After a Mac sleep the knob has been seen sending wrong-direction or extra volume clicks on fast turns, until the keypad was unplugged and plugged back in. [`examples/hammerspoon-wake.lua`](examples/hammerspoon-wake.lua) runs `macropad reset` 3 seconds after every wake so you do not have to replug. Whether a USB reset clears the fault as reliably as a physical replug is not verified yet.
 
 ## Status
 
-- Verified on real hardware: digits on all 6 keys (positions as in the diagram above), volume down/up on the knob, mute on knob press.
+- Verified on real hardware: digits on all 6 keys (positions as in the diagram above), volume down/up on the knob, mute on knob press, and `reset` re-enumerating the keypad with its bindings intact.
 - Not verified yet: modifier chords and multi-chord sequences, brightness media keys, F13-F24, partial uploads, bindings surviving a replug or a second computer, `led` modes (the seller's printed manual says mode `0` turns the lights off), and layers 1 and 2 (the protocol has them, but it is unclear how this board switches layers).
 
 ## How it works

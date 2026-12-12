@@ -16,9 +16,10 @@
 //  knob-cw = 0x0F. Interfaces 0/2/3 are the live keyboard/consumer/mouse HID
 //  interfaces and are never opened.
 //
-//  Commands: list | dry-run <config> | self-test | upload <config> | led <mode>
+//  Commands: list | dry-run <config> | self-test | upload <config> | led <mode> | reset
 //  Only upload and led write to the device; list opens interface 1 to read its
-//  descriptors and sends nothing; dry-run and self-test never touch it.
+//  descriptors and sends nothing; reset asks macOS to re-enumerate the keypad and
+//  sends nothing on interface 1; dry-run and self-test never touch it.
 //
 
 import Foundation
@@ -503,6 +504,43 @@ func cmdLed(modeArgument: String) throws {
     print("led command complete.")
 }
 
+/// reset — ask macOS to reset the keypad's USB port and re-enumerate it, the software
+/// equivalent of unplugging the cable (power stays on). Sends nothing on interface 1
+/// and changes no stored binding. Useful from a wake hook: after the Mac slept, the
+/// knob has been seen sending wrong-direction clicks until the keypad was replugged.
+func cmdReset() throws {
+    guard let device = findMacropad() else {
+        throw MacropadError.plain("macropad not found (vendor 0x\(String(VID, radix: 16)), product 0x\(String(PID, radix: 16))) — is it plugged in?")
+    }
+    var oldID: UInt64 = 0
+    IORegistryEntryGetRegistryEntryID(device, &oldID)
+    let host: IOUSBHostDevice
+    do {
+        host = try IOUSBHostDevice(__ioService: device, options: [], queue: nil, interestHandler: nil)
+    } catch {
+        IOObjectRelease(device)
+        throw error
+    }
+    IOObjectRelease(device)
+    try host.reset()
+    host.destroy()
+    // The old registry entry is terminated; wait for the new one to appear.
+    let deadline = Date().addingTimeInterval(10)
+    while Date() < deadline {
+        Thread.sleep(forTimeInterval: 0.25)
+        guard let fresh = findMacropad() else { continue }
+        var newID: UInt64 = 0
+        IORegistryEntryGetRegistryEntryID(fresh, &newID)
+        let ready = interfaceServices(fresh).contains { intProp($0, "bInterfaceNumber") == INTERFACE_NUMBER }
+        IOObjectRelease(fresh)
+        if newID != oldID && ready {
+            print("macropad reset: re-enumerated (registry id 0x\(String(oldID, radix: 16)) -> 0x\(String(newID, radix: 16)))")
+            return
+        }
+    }
+    throw MacropadError.plain("reset sent, but the keypad did not re-enumerate within 10s")
+}
+
 // MARK: - Main
 
 func usage() -> Never {
@@ -513,6 +551,7 @@ func usage() -> Never {
       macropad self-test            check the 4 protocol test vectors, no device I/O
       macropad upload <config>      send init packet + every binding to the device
       macropad led <mode>           send the LED command (mode 0-255)
+      macropad reset                USB-reset the keypad so macOS re-enumerates it (like a replug)
 
     """
     FileHandle.standardError.write(text.data(using: .utf8)!)
@@ -525,6 +564,9 @@ do {
     switch command.lowercased() {
     case "list":
         try cmdList()
+    case "reset":
+        guard arguments.count == 1 else { usage() }
+        try cmdReset()
     case "dry-run":
         guard arguments.count == 2 else { usage() }
         try cmdDryRun(path: arguments[1])
